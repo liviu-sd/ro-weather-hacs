@@ -101,9 +101,11 @@ class AnmhWeatherEntity(
     @property
     def condition(self) -> str | None:
         """Return the current weather condition."""
-        return condition_to_night_time(
-            self.coordinator_current_conditions.data.condition
-        )
+        c = self.coordinator_current_conditions.data.condition
+        if c is None:
+            c = 'sunny'
+        
+        return condition_to_night_time(c)
 
     @property
     def native_temperature(self) -> float | None:
