@@ -27,6 +27,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.helpers.device_registry import DeviceInfo
+from homeassistant.components.sun import STATE_ABOVE_HORIZON, STATE_BELOW_HORIZON
 
 from .coordinator import (
     ANMHWeatherData,
@@ -101,11 +102,12 @@ class AnmhWeatherEntity(
     @property
     def condition(self) -> str | None:
         """Return the current weather condition."""
+        sun_state = self.hass.states.get("sun.sun")
         c = self.coordinator_current_conditions.data.condition
         if c is None:
             c = 'sunny'
         
-        return condition_to_night_time(c)
+        return condition_to_night_time(c, sun_state)
 
     @property
     def native_temperature(self) -> float | None:
@@ -207,17 +209,23 @@ class AnmhWeatherEntity(
         ]
 
 
-def is_daytime(dt: datetime.datetime) -> bool:
-    """Check if it is currently daytime based on the sun position."""
-    loc_info = LocationInfo("Bucharest", timezone="Europe/Bucharest")
-    s = sun(loc_info.observer, date=dt)
-    return s["sunrise"] <= dt <= s["sunset"]
+# def is_daytime(dt: datetime.datetime) -> bool:
+#     """Check if it is currently daytime based on the sun position."""
+#     loc_info = LocationInfo("Bucharest", timezone="Europe/Bucharest")
+#     s = sun(loc_info.observer, date=dt)
+#     return s["sunrise"] <= dt <= s["sunset"]
 
 
 def condition_to_night_time(
-    condition: str, dt: datetime.datetime = datetime.datetime.now(datetime.UTC)
+    condition: str, 
+    dt: datetime.datetime = datetime.datetime.now(datetime.UTC),
+    sun_state: object|None = None,
 ) -> str:
     """Convert condition to night time equivalent."""
-    if condition == ATTR_CONDITION_SUNNY and not is_daytime(dt):
+    # if condition == ATTR_CONDITION_SUNNY and not is_daytime(dt):
+    #     return ATTR_CONDITION_CLEAR_NIGHT
+
+    if sun_state and sun_state.state == STATE_BELOW_HORIZON:
         return ATTR_CONDITION_CLEAR_NIGHT
+
     return condition
