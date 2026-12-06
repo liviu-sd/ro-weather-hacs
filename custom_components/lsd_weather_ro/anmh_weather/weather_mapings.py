@@ -71,10 +71,10 @@ FORECAST_CONDITIONS_MAPPING = {
         "Noros cu ploaie",
         "Variabil cu ploaie slabă",
     ],
-    "snowy": ["CER MAI MULT NOROS, NINSOARE SLABA"],
+    "snowy": ["CER MAI MULT NOROS, NINSOARE SLABA", "Noros cu ninsoare",],
     "snowy-rainy": [
         "CER MAI NOROS, PRECIPITATII MIXTE",
-        "CER TEMPORAR NOROS, PRECIPITATII MIXTE",
+        "CER TEMPORAR NOROS, PRECIPITATII MIXTE", "Variabil cu lapovita",
     ],
     "sunny": [
         "Senin",
